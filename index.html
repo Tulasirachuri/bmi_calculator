@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BMI Calculator</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f7fa;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .main-container {
+            display: flex;
+            max-width: 1200px;
+            width: 100%;
+            gap: 30px;
+        }
+
+        .input-section {
+            flex: 1;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            max-width: 500px;
+        }
+        .image-result-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            max-width: 500px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        button {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0,0,0,0.15);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        #resultContainer {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+            display: none;
+        }
+        .result-value {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .analysis {
+            font-size: 24px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-top: 10px;
+            color: white;
+        }
+        .underweight {
+            background-color: #f39c12;
+        }
+        .healthy {
+            background-color: #2ecc71;
+        }
+        .overweight {
+            background-color: #e67e22;
+        }
+        .obesity {
+            background-color: #e74c3c;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        meter {
+            width: 100%;
+            height: 40px;
+            accent-color: #2ecc71;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        #bmiCategoryLabels span {
+            width: 25%;
+            text-align: center;
+        }
+        /* Hide the meter container at start */
+        #bmiMeterContainer {
+            display: none;
+        }
+        @media (max-width: 900px) {
+            .main-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .input-section, .image-result-section {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="input-section">
+            <h1>BMI CALCULATOR</h1>
+            <div class="input-group">
+                <label>Select weight unit:</label>
+                <select id="weightUnitSelect">
+                    <option value="kg">kg</option>
+                    <option value="lbs">lbs</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Weight:</label>
+                <input type="number" id="weightInput" placeholder="Enter your weight">
+            </div>
+            <div class="input-group">
+                <label>Select height unit:</label>
+                <select id="heightUnitSelect">
+                    <option value="cm">cm</option>
+                    <option value="m">m</option>
+                    <option value="ft">ft</option>
+                    <option value="in">in</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Height:</label>
+                <input type="number" id="heightInput" placeholder="Enter your height">
+            </div>
+            <button id="calculateBtn">Calculate BMI</button>
+        </div>
+        <div class="image-result-section">
+            <!-- BMI Meter replacing the previous image -->
+            <div id="bmiMeterContainer">
+                <label for="bmiMeter" style="font-weight: bold; margin-bottom: 8px; display: block;">BMI Category Meter</label>
+                <meter id="bmiMeter" min="10" max="40" value="22" low="18.5" high="24.9" optimum="22"></meter>
+                <div id="bmiCategoryLabels" style="display:flex; justify-content:space-between; font-size:14px; margin-top:10px;">
+                    <span>Underweight</span>
+                    <span>Healthy</span>
+                    <span>Overweight</span>
+                    <span>Obesity</span>
+                </div>
+            </div>
+            <div id="resultContainer">
+                <h2>Your BMI Result</h2>
+                <div class="result-value" id="resultOutput"></div>
+                <div class="analysis" id="analysisOutput"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        class AppComponent {
+            constructor() {
+                this.height = undefined;
+                this.weight = undefined;
+                this.result = undefined;
+                this.analysis = '';
+                this.heightUnit = 'cm';
+                this.weightUnit = 'kg';
+            }
+
+            calculate() {
+                let h = parseFloat(this.height);
+                let w = parseFloat(this.weight);
+
+                if (this.weightUnit === "lbs") {
+                    w = w * 0.45359237;
+                }
+                if (this.heightUnit === "m") {
+                    h = h * 100;
+                } else if (this.heightUnit === "ft") {
+                    h = h * 30.48;
+                } else if (this.heightUnit === "in") {
+                    h = h * 2.54;
+                }
+                this.result = (w / ((h / 100) * (h / 100)));
+                this.result = Math.round(this.result * 100) / 100;
+
+                const resultContainer = document.getElementById('resultContainer');
+                const analysisOutput = document.getElementById('analysisOutput');
+                // Remove all previous classes
+                analysisOutput.className = 'analysis';
+
+                if (this.result < 18.5) {
+                    this.analysis = "Underweight";
+                    analysisOutput.classList.add('underweight');
+                } else if (this.result >= 18.5 && this.result <= 24.9) {
+                    this.analysis = "Healthy Weight";
+                    analysisOutput.classList.add('healthy');
+                } else if (this.result >= 25 && this.result <= 29.9) {
+                    this.analysis = "Overweight";
+                    analysisOutput.classList.add('overweight');
+                } else {
+                    this.analysis = "Obesity";
+                    analysisOutput.classList.add('obesity');
+                }
+
+                // Update the UI
+                document.getElementById('resultOutput').textContent = this.result;
+                document.getElementById('analysisOutput').textContent = this.analysis;
+                resultContainer.style.display = 'block';
+
+                // Show the meter after BMI calculation
+                document.getElementById('bmiMeterContainer').style.display = 'block';
+
+                if (document.getElementById('bmiMeter')) {
+                    updateMeter(this.result);
+                }
+            }
+        }
+
+        // Animate the meter to the new BMI value
+        function updateMeter(bmi) {
+            const meter = document.getElementById('bmiMeter');
+            let current = parseFloat(meter.value);
+            const target = bmi;
+            const step = target > current ? 0.2 : -0.2;
+
+            function animate() {
+                if ((step > 0 && current < target) || (step < 0 && current > target)) {
+                    current += step;
+                    // Clamp value to target to avoid overshoot
+                    if ((step > 0 && current > target) || (step < 0 && current < target)) {
+                        current = target;
+                    }
+                    meter.value = Math.round(current * 100) / 100;
+                    requestAnimationFrame(animate);
+                } else {
+                    meter.value = target;
+                }
+            }
+            animate();
+        }
+
+        // Initialize the app
+        const app = new AppComponent();
+
+        // Set up event listeners
+        document.getElementById('calculateBtn').addEventListener('click', () => {
+            app.height = document.getElementById('heightInput').value;
+            app.weight = document.getElementById('weightInput').value;
+            app.heightUnit = document.getElementById('heightUnitSelect').value;
+            app.weightUnit = document.getElementById('weightUnitSelect').value;
+            if (app.height && app.weight) {
+                app.calculate();
+            } else {
+                alert('Please enter both height and weight values');
+            }
+        });
+    </script>
+</body>
+</html>
