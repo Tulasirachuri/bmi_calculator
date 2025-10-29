@@ -1,0 +1,27 @@
+<h1>BMI CALCULATOR</h1>
+<br>
+<br>
+<strong id="container">
+  <label class="demo">Select in which metric you want to enter the weight:</label>
+  <select id="weightUnit" class="demo1" [(ngModel)]="weightUnit"><br>
+      <option value="kg">kg</option>
+      <option value="lbs">lbs</option>
+    </select><br>
+
+  <label>Weight:</label>
+  <input type="number" [(ngModel)]="weight" placeholder="Weight"><br>
+  <label class="demo">Select in which metric you want to enter the height:</label>
+  <select id="heightUnit" class="demo1" [(ngModel)]="heightUnit">
+      <option value="m">m</option>
+      <option value="cm">cm</option>
+      <option value="ft">ft</option>
+      <option value="in">in</option>
+    </select><br>
+  <label>Height:</label>
+  <input type="number" [(ngModel)]="height" placeholder="Height">  <br>
+  <br>
+
+    <br>
+  <button (click)="calculate()">Calculate</button>
+  <strong><p>Your BMI is: {{ result }}</p></strong>
+  <strong><p>Analysis: {{analysis}}</p></strong>
